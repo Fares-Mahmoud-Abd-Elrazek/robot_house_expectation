@@ -12,6 +12,10 @@ const DIFFICULTY = {
     maxRange: 1000000,
     pointsMultiplier: 1.5,
   },
+  normal: {
+    maxRange: 1000000,
+    pointsMultiplier: 1.5,
+  },
   hard: {
     maxRange: 2000000,
     pointsMultiplier: 2,
@@ -90,6 +94,13 @@ function buyUpgrade(player, upgradeName) {
     };
   }
 
+  if (!player || !Number.isFinite(player.coins) || player.coins < 0) {
+    return {
+      success: false,
+      message: "Invalid player balance.",
+    };
+  }
+
   if (player.coins < upgrade.cost) {
     return {
       success: false,
@@ -109,6 +120,15 @@ function buyUpgrade(player, upgradeName) {
 
 // Check guessing result
 function getGuessResult(guess, actualPrice) {
+  if (
+    !Number.isFinite(guess) ||
+    guess < 0 ||
+    !Number.isFinite(actualPrice) ||
+    actualPrice <= 0
+  ) {
+    return "Enter valid prices.";
+  }
+
   const difference = Math.abs(guess - actualPrice);
   const percentageError = (difference / actualPrice) * 100;
 
@@ -124,11 +144,11 @@ function getGuessResult(guess, actualPrice) {
   return "Not quite! Try again!";
 }
 
-export {
+window.GameRules = Object.freeze({
   DIFFICULTY,
   UPGRADES,
   calculateScore,
   calculateCoins,
   buyUpgrade,
   getGuessResult,
-};
+});
