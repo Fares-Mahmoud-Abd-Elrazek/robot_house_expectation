@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robot House expectation - 3D Trial</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./Style/Style.css">
+</head>
+
+<body>
+    <div id="stage"><canvas id="scene"></canvas></div>
+    <div id="vignette"></div>
+    <div id="houseTag">House on offer</div>
+
+    <div id="ui">
+        <header class="topbar">
+            <div class="brand">
+                <span class="logo">🏠🤖</span>
+                <div>
+                    <h1>Robot House Expectation <span style="color: gold; font-size: 12px;">3D</span></h1>
+                    <p>Guess the price the owner robot will accept — before the visitor bots do</p>
+                </div>
+            </div>
+            <div class="hud">
+                <div class="chip"><span class="ico">🪙</span><b id="hudCoin">0</b></div>
+                <div class="chip"><span class="ico" id="hudRankIco">🥉</span><b id="hudRank">Bronze</b></div>
+                <div class="chip"><span class="ico">🎯</span><b id="hudWins">0</b><small>wins /</small><b id="hudRounds">0</b><small>rounds</small></div>
+                <label class="chip sel" title="Game difficulty">
+                    <span class="ico">⚙️</span>
+                    <select id="difficulty">
+                        <option value="easy">Beginner</option>
+                        <option value="normal" selected>Intermediate</option>
+                        <option value="hard">Pro</option>
+                    </select>
+                </label>
+                <label class="chip sel" title="Number of visitor bots per round">
+                    <span class="ico">👥</span>
+                    <select id="botsCount">
+                        <option value="3">3 visitors</option>
+                        <option value="4" selected>4 visitors</option>
+                        <option value="5">5 visitors</option>
+                    </select>
+                </label>
+                <button class="iconbtn" id="shopOpen">🛒 Shop</button>
+                <button class="iconbtn" id="guessGameOpen">🎲 Bot game</button>
+                <button class="iconbtn" id="aiOpen">🧠 AI</button>
+            </div>
+        </header>
+
+        <div class="mid">
+            <section class="panel card col house">
+                <div class="panel-head">
+                    <h2>🏠 House on offer</h2>
+                    <span class="tag" id="houseCity">—</span>
+                </div>
+                <div class="house-title" id="houseDistrict">—</div>
+                <div class="house-sub" id="houseSub">—</div>
+                <div class="features" id="features"></div>
+                <div class="asking">
+                    <span>Advertised asking price</span>
+                    <b id="asking">—</b>
+                </div>
+                <div class="ownerline">
+                    <span class="botface">🤖</span>
+                    <p id="ownerLine">The owner robot is working out its secret pricefrom the asking place... guess before everyone else.</p>
+                </div>
+            </section>
+
+
+            <section class="panel card col play">
+                <div class="panel-head">
+                    <h2>✍️ Your bid</h2>
+                    <span class="tag">Owner's secret price</span>
+                </div>
+                <label class="lbl" for="guessInput">Type the price you think the owner robot will accept (in EGP)</label>
+                <input id="guessInput" type="number" inputmode="numeric" min="0" step="5000" placeholder="e.g. 4200000" autocomplete="off" /> .
+                <div class="quick-label">Quick discount off the asking price</div>
+                <div class="quick" id="quickRow"></div>
+                <button id="submitBtn" class="primary">Place your bid 🤖</button>
+                <div class="hints" id="hints"></div>
+                <p class="tiny" id="bandNote">Points: within 3% = 100 · within 8% = 50 · otherwise 10 · exact hit (0.5%) = 200</p>
+
+            </section>
+        </div>
+
+        <div class="dock">
+            <div id="botsList"></div>
+            <div class="viewbtns">
+                <button data-view="street">Street view</button>
+                <button data-view="side">Side view</button>
+                <button data-view="top">Top view</button>
+                <button data-view="reset">Reset view</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal hidden" id="resultWrap">
+        <section id="resultPanel"></section>
+    </div>
+
+    <div class="drawer" id="shopDrawer">
+        <div class="drawer-head">
+            <h2>🛒 Shop - spend the coins you earn from rounds</h2>
+            <button class="closebtn" data-close="shopDrawer">&times;</button>
+        </div>
+
+        <div class="drawer-body">
+            <h3 class="shop-sub">Upgrades & intel</h3>
+            <div class="cshop-grid" id="shopGrid"></div>
+            <h3 class="shop-sub">Ranks - boost the coins you earn each round</h3>
+            <div class="shop-grid" id="rankGrid"></div>
+        </div>
+    </div>
+
+    <div class="drawer" id="guessDrawer">
+        <div class="drawer-head">
+            <h2>🎲 Guess the house price</h2>
+            <button class="closebtn" data-close="guessDrawer">&times;</button>
+        </div>
+        <div class="drawer-body">
+            <p class="tiny">Choose a price range and watch four bots try to find the hidden price. Advance one attempt at a time.</p>
+            <div class="guess-range">
+                <label for="guessMin">Minimum price (EGP)
+                    <input id="guessMin" type="number" min="1" step="1000" value="1000000">
+                </label>
+                <label for="guessMax">Maximum price (EGP)
+                    <input id="guessMax" type="number" min="1" step="1000" value="10000000">
+                </label>
+            </div>
+            <button class="primary" id="guessStart">Start new simulation</button>
+            <div class="guess-status" id="guessStatus" role="status" aria-live="polite">Set a price range and start a simulation.</div>
+            <div class="guess-bots" id="guessBots"></div>
+            <h3 class="shop-sub">Attempt log</h3>
+            <ol class="guess-log" id="guessLog" aria-live="polite"></ol>
+            <button class="primary" id="guessNext" disabled>Run next attempt</button>
+        </div>
+    </div>
+
+    <div class="drawer" id="aiDrawer">
+        <div class="drawer-head">
+            <h2>🧠 AI in this game</h2>
+            <button class="closebtn" data-close="aiDrawer">&times;</button>
+        </div>
+        <div class="drawer-body">
+            <div class="howto">
+                <span>🔁</span>
+                <span>Every round: a new house -> you and the visistors bots guess the owner's secret price -> the closet guess wins -> points turn into coins -> coins by intel, upgrades and ranks.</span>
+            </div>
+
+            <div class="ai-body" id="aiBody">
+                <div class="ai-card">
+                    <h4>1) The agent loop: perceive -> Decide -> Act</h4>
+                    <ol>
+                        <li><b>Perceive:</b> the owner robot reads the house card (area, Condition, asking price) and every bid placed in the round.</li>
+                        <li><b>Decide:</b> it computes th <b>sectret price</b> = asking price × discount ratio × condition factor × demand factor (which rises with the number of bidders), and works out each bid's percentage error.</li>
+                        <li><b>Act:</b> it announces the secret price, ranks the bids from the closet to the farthest and picks the winner.</li>
+                    </ol>
+                    <p class="tiny">In the code: <code>OwnerAgent.run()</code> = <code>perceive()</code> -> <code>decide()</code> -> <code>act()</code>.</p>
+                </div>
+                <div class="ai-card">
+                    <h4>2) What the owner actually does</h4>
+                    <ul>
+                        <li>A <b>rule-based</b> (utility-based) agent: a deterministic decision function plus a seeded random number that stands for the owner's "mood".</li>
+                        <li>The strategy changes with difficulty: lenient (small discount) / balanced / strict (big dsicount), and the owner gets harder to predict as difficulty goues up.</li>
+                        <li>Deman factor = 1 + 0.012 × (bidders - 5): the more visitors there are, the more the owner holds on their price.</li>
+                    </ul>
+                </div>
+                <div class="ai-card">
+                    <h4>3) The visitors bots' strategies (3 to 5 join each round)</h4>
+                    <ul>
+                        <li><b>Random Bot:</b> a random number between 70% and 105% of the asking price (random search, no thinking).</li>
+                        <li><b>Price-per-m² Bot:</b> district average price per m² × area + a condition adjustment (an analytical / expert rule).</li>
+                        <li><b>Comps Bot:</b> a similarity-weighted average of the closet comparable deals (a statistical method, not a trained model).</li>
+                        <li><b>Undercut Bot:</b> takes the market estimate and takes off another 15% (a fixed bias towards lowballing).</li>
+                        <li><b>Optimist Bot:</b> assumes the owner will not discount anything and bids close to the asking price.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="ai-note">
+                <b>To be honest:</b> this game has a rule-based agent + simple statistical reasoning + seeded randomness. There is <b>no machine learning</b> here, no trained model and no nural network, and no <b>minimax</b> (no search tree, no zero-sum
+                opponent). What improves over timee is your own skills, not the weights for a model
+            </div>
+            <div class="demo-note">
+                <p><b>Demo date only</b> - 120 units in Cairo, Giza and Alexandria with estimated prices, not real estate offers. The game runs fully offline. 3D trial version: the scene is built in code from house specs, with no xternal models or images.
+                </p>
+            </div>
+        </div>
+        <div id="toast"></div>
+    </div>
+
+
+
+
+
+
+    <script src="./JS/bootstrap.bundle.min.js"></script>
+    <script src="./JS/three.min.js"></script>
+    <script src="./JS/scene.js"></script>
+    <script src="./JS/main.js"></script>
+    <script src="./JS/guess-the-price.js"></script>
+</body>
+
+</html>
